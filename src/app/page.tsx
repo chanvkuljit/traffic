@@ -1,3 +1,4 @@
+// src/app/page.tsx
 'use client';
 
 import { useState } from 'react';
@@ -6,6 +7,8 @@ import { FileSearch2, AlertTriangle } from 'lucide-react';
 import { ImageUploader } from '@/components/image-uploader';
 import { AnalysisSteps } from '@/components/analysis-steps';
 import { ViolationDetails } from '@/components/violation-details';
+import { LoginButton } from '@/components/auth/LoginButton';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   initialSteps,
   mockViolationData,
@@ -36,6 +39,7 @@ const AppLogo = () => (
 );
 
 export default function Home() {
+  const { user, loading: authLoading } = useAuth();
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [analysisSteps, setAnalysisSteps] = useState<Step[]>(initialSteps);
@@ -53,6 +57,11 @@ export default function Home() {
   };
 
   const handleImageUpload = (file: File) => {
+    if (!user) {
+      setErrorMessage('Please sign in to upload and analyze images.');
+      return;
+    }
+
     const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
     if (!file.type.startsWith('image/')) {
       setErrorMessage('Please upload a valid image file (PNG, JPG, WEBP).');
@@ -152,6 +161,7 @@ export default function Home() {
               <AppLogo />
               <h1 className="text-2xl font-bold text-primary">ParkRight</h1>
             </div>
+            <LoginButton />
           </div>
         </div>
       </header>
@@ -165,6 +175,15 @@ export default function Home() {
             <p className="mt-4 text-lg text-muted-foreground">
               Upload an image of a parking violation to analyze and report it using AI.
             </p>
+            {!user && !authLoading && (
+              <Alert className="mt-6 max-w-2xl mx-auto">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Authentication Required</AlertTitle>
+                <AlertDescription>
+                  Please sign in with your Google account to upload and analyze parking violation images.
+                </AlertDescription>
+              </Alert>
+            )}
           </div>
 
           <div className="grid lg:grid-cols-2 lg:gap-12 items-start">
